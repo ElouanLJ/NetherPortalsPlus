@@ -1,0 +1,14 @@
+# Radius, in blocks, used to find an existing destination portal.
+# Larger values improve the chance of reusing a distant portal but can increase search work.
+portal-search-radius: 128
+
+# Radius, in blocks, used when searching for a safe location for a new portal.
+portal-creation-radius: 16
+
+# Allow the server to create a destination portal when no suitable one exists.
+allow-portal-creation: true
+
+# Cooldown applied after arriving in the other dimension.
+# 0 removes the normal post-travel cooldown; it does not remove the portal charge-up time
+# or the client-side dimension transition.
+post-travel-cooldown-ticks: 0
