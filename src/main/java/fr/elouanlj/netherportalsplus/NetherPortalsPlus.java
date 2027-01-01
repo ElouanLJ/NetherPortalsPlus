@@ -5,57 +5,27 @@ import org.bukkit.entity.Entity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
-import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+/**
+ * Keeps vanilla Paper portal travel untouched.
+ *
+ * Portal search, portal creation and dimension changes are deliberately left
+ * to Paper so this plugin cannot interfere with the client's respawn sequence.
+ */
 public final class NetherPortalsPlus extends JavaPlugin implements Listener {
 
-    private int searchRadius;
-    private int creationRadius;
     private int postTravelCooldown;
-    private boolean allowPortalCreation;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        loadSettings();
+        postTravelCooldown = clamp(
+                getConfig().getInt("post-travel-cooldown-ticks", 0), 0, 12000
+        );
         getServer().getPluginManager().registerEvents(this, this);
-        getLogger().info("NetherPortalsPlus enabled.");
-    }
-
-    private void loadSettings() {
-        searchRadius = clamp(getConfig().getInt("portal-search-radius", 128), 0, 2048);
-        creationRadius = clamp(getConfig().getInt("portal-creation-radius", 16), 0, 256);
-        postTravelCooldown = clamp(getConfig().getInt("post-travel-cooldown-ticks", 0), 0, 12000);
-        allowPortalCreation = getConfig().getBoolean("allow-portal-creation", true);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onPlayerPortal(PlayerPortalEvent event) {
-        if (event.getCause() != org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.NETHER_PORTAL) {
-            return;
-        }
-
-        if (!isOverworldNetherPair(event.getFrom().getWorld(), event.getTo().getWorld())) {
-            return;
-        }
-
-        event.setSearchRadius(searchRadius);
-        event.setCreationRadius(creationRadius);
-        event.setCanCreatePortal(allowPortalCreation);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onEntityPortal(EntityPortalEvent event) {
-        if (!isOverworldNetherPair(event.getFrom().getWorld(), event.getTo().getWorld())) {
-            return;
-        }
-
-        event.setSearchRadius(searchRadius);
-        event.setCreationRadius(creationRadius);
-        event.setCanCreatePortal(allowPortalCreation);
+        getLogger().info("NetherPortalsPlus enabled; vanilla portal travel is preserved.");
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
