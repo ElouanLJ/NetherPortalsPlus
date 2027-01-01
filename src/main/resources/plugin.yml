@@ -1,0 +1,6 @@
+name: NetherPortalsPlus
+version: '${version}'
+main: fr.elouanlj.netherportalsplus.NetherPortalsPlus
+api-version: '1.21.11'
+description: Improves server-side Nether portal linking and travel handling.
+author: ElouanLJ
